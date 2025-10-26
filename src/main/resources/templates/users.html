@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Users | Lost &amp; Found</title>
+    <link rel="stylesheet" th:href="@{/css/main.css?v=20251026}">
+</head>
+<body>
+<header>
+    <h1>Users</h1>
+    <nav>
+        <a th:href="@{/items}">Items</a>
+    </nav>
+</header>
+<main>
+    <div class="page-container">
+        <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+        <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
+
+        <div class="page-heading">
+            <div>
+                <h2>User Directory</h2>
+                <p>Invite community members so they can report, claim, and recover items faster.</p>
+            </div>
+        </div>
+
+        <section>
+            <h2>Register user</h2>
+            <form th:action="@{/users}" th:object="${newUser}" method="post" class="form-stack">
+                <div>
+                    <label for="user-name">Name</label>
+                    <input id="user-name" th:field="*{name}" type="text" placeholder="Alex Doe" required>
+                </div>
+                <div>
+                    <label for="user-email">Email</label>
+                    <input id="user-email" th:field="*{email}" type="email" placeholder="alex@example.com" required>
+                </div>
+                <div>
+                    <button type="submit">Create user</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Registered users</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${users.isEmpty()}"><td colspan="4">No users yet.</td></tr>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.userId}"></td>
+                        <td th:text="${user.name}"></td>
+                        <td th:text="${user.email}"></td>
+                        <td th:text="${user.joinDate != null ? #temporals.format(user.joinDate, 'dd MMM yyyy HH:mm') : '—'}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

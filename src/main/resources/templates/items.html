@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lost &amp; Found Registry</title>
+    <link rel="stylesheet" th:href="@{/css/main.css?v=20251026}">
+</head>
+<body>
+<header>
+    <h1>Lost &amp; Found Registry</h1>
+    <nav>
+        <a th:href="@{/items}">Items</a>
+        <a th:href="@{/users}">Users</a>
+    </nav>
+</header>
+<main>
+    <div class="page-container">
+        <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+        <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
+
+        <div class="page-heading">
+            <div>
+                <h2>Dashboard</h2>
+                <p>Track recent reports, filter records, and keep the community in sync.</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="summary-cards">
+                <article class="summary-card">
+                    <span class="label">Lost Items</span>
+                    <strong th:text="${totalLost}">0</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="label">Found Items</span>
+                    <strong th:text="${totalFound}">0</strong>
+                </article>
+                <article class="summary-card">
+                    <span class="label">Recovered</span>
+                    <strong th:text="${totalRecovered}">0</strong>
+                </article>
+            </div>
+        </section>
+
+        <section>
+            <h2>Refine Search</h2>
+            <form th:action="@{/items}" method="get" class="filters-grid">
+                <div>
+                    <label for="name">Name contains</label>
+                    <input id="name" name="name" type="text" th:value="${nameFilter}" placeholder="e.g. Wallet">
+                </div>
+                <div>
+                    <label for="category">Category equals</label>
+                    <input id="category" name="category" type="text" th:value="${categoryFilter}" placeholder="e.g. Electronics">
+                </div>
+                <div>
+                    <label for="location">Location contains</label>
+                    <input id="location" name="location" type="text" th:value="${locationFilter}" placeholder="e.g. Library">
+                </div>
+                <div>
+                    <label for="status">Status</label>
+                    <select id="status" name="status">
+                        <option value="" th:selected="${statusFilter == ''}">Any</option>
+                        <option th:each="s : ${statuses}"
+                                th:value="${s}"
+                                th:text="${s}"
+                                th:selected="${statusFilter == s.name()}"></option>
+                    </select>
+                </div>
+                <button type="submit">Apply filters</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Report Lost / Found Item</h2>
+            <form th:action="@{/items}" th:object="${newItem}" method="post" class="form-stack">
+                <div>
+                    <label for="item-name">Item name</label>
+                    <input id="item-name" th:field="*{name}" type="text" placeholder="Wallet" required>
+                </div>
+                <div>
+                    <label for="item-category">Category</label>
+                    <input id="item-category" th:field="*{category}" type="text" placeholder="Accessories">
+                </div>
+                <div>
+                    <label for="item-description">Description</label>
+                    <textarea id="item-description" th:field="*{description}" placeholder="Details that help identify the item"></textarea>
+                </div>
+                <div>
+                    <label for="item-status">Status</label>
+                    <select id="item-status" th:field="*{status}">
+                        <option value="LOST">LOST</option>
+                        <option value="FOUND">FOUND</option>
+                        <option value="RECOVERED">RECOVERED</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="item-location">Location</label>
+                    <input id="item-location" th:field="*{location}" type="text" placeholder="Campus library">
+                </div>
+                <div>
+                    <label for="item-remarks">Remarks</label>
+                    <textarea id="item-remarks" th:field="*{remarks}" placeholder="Any other notes"></textarea>
+                </div>
+                <div>
+                    <label for="reporterId">Reported By</label>
+                    <select id="reporterId" th:field="*{reporterId}">
+                        <option value="">-- Select reporter --</option>
+                        <option th:each="user : ${users}"
+                                th:value="${user.userId}"
+                                th:text="${user.name} + ' (' + ${user.email} + ')'">
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit">Submit Report</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Items</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Location</th>
+                        <th>Reported By</th>
+                        <th>Reported At</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${items.isEmpty()}">
+                        <td colspan="8">No items match the current filters.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.itemId}"></td>
+                        <td>
+                            <a th:href="@{'/items/' + ${item.itemId}}" th:text="${item.name}"></a>
+                            <div class="table-subtext" th:text="${item.description}"></div>
+                        </td>
+                        <td th:text="${item.category}"></td>
+                        <td><span class="status-chip" th:classappend=" ' ' + ${item.status}" th:text="${item.status}">LOST</span></td>
+                        <td th:text="${item.location}"></td>
+                        <td th:text="${item.reportedBy != null ? item.reportedBy.name : '—'}"></td>
+                        <td th:text="${item.reportedAt}"></td>
+                        <td>
+                            <form th:action="@{'/items/' + ${item.itemId} + '/status'}" th:object="${statusUpdateForm}" method="post" class="inline-form">
+                                <div>
+                                    <select th:field="*{status}">
+                                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == item.status}"></option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <input type="text" placeholder="Remarks" th:field="*{remarks}">
+                                </div>
+                                <div class="form-actions">
+                                    <button type="submit">Update</button>
+                                </div>
+                            </form>
+                            <form th:action="@{'/items/' + ${item.itemId} + '/delete'}" method="post" style="margin-top: 0.5rem;">
+                                <button type="submit" class="danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</main>
+</body>
+</html>

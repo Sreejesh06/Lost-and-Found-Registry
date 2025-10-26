@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${item.name} + ' | Details'">Item Details</title>
+    <link rel="stylesheet" th:href="@{/css/main.css?v=20251026}">
+</head>
+<body>
+<header>
+    <h1 th:text="${item.name}">Item name</h1>
+    <nav>
+        <a th:href="@{/items}">Back to items</a>
+    </nav>
+</header>
+<main>
+    <div class="page-container">
+        <div th:if="${message}" class="flash-message success" th:text="${message}"></div>
+        <div th:if="${error}" class="flash-message error" th:text="${error}"></div>
+
+        <div class="page-heading">
+            <div>
+                <h2>Item Overview</h2>
+                <p>Review this report, track change history, and keep the status accurate.</p>
+            </div>
+        </div>
+
+        <section>
+            <div class="item-details">
+                <div>
+                    <strong>Status</strong>
+                    <span class="status-chip" th:classappend=" ' ' + ${item.status}" th:text="${item.status}">LOST</span>
+                </div>
+                <div>
+                    <strong>Category</strong>
+                    <span th:text="${item.category}">Accessories</span>
+                </div>
+                <div>
+                    <strong>Location</strong>
+                    <span th:text="${item.location}">Campus</span>
+                </div>
+                <div>
+                    <strong>Reported</strong>
+                    <span th:text="${item.reportedAt}"></span>
+                </div>
+                <div>
+                    <strong>Description</strong>
+                    <p th:text="${item.description}">Details about the item.</p>
+                </div>
+                <div>
+                    <strong>Remarks</strong>
+                    <p th:text="${item.remarks}">Remarks about the item.</p>
+                </div>
+                <div>
+                    <strong>Reporter</strong>
+                    <span th:text="${item.reportedBy != null ? item.reportedBy.name : '—'}"></span>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Update status</h2>
+            <form th:action="@{'/items/' + ${item.itemId} + '/status'}" th:object="${statusUpdateForm}" method="post" class="form-stack">
+                <div>
+                    <label>Status</label>
+                    <select th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == item.status}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label>Remarks</label>
+                    <input type="text" th:field="*{remarks}" placeholder="Reason for change">
+                </div>
+                <div>
+                    <button type="submit">Update Status</button>
+                </div>
+            </form>
+        </section>
+
+        <section>
+            <h2>Logs</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Remarks</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${logs.isEmpty()}"><td colspan="4">No logs yet.</td></tr>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${log.timestamp}"></td>
+                        <td th:text="${log.previousStatus != null ? log.previousStatus : '—'}"></td>
+                        <td th:text="${log.newStatus}"></td>
+                        <td th:text="${log.remarks}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Add log entry</h2>
+            <form th:action="@{'/items/' + ${item.itemId} + '/logs'}" th:object="${logForm}" method="post" class="form-stack">
+                <div>
+                    <label for="log-status">New Status</label>
+                    <select id="log-status" th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="log-remarks">Remarks</label>
+                    <textarea id="log-remarks" th:field="*{remarks}" placeholder="Provide context for this change"></textarea>
+                </div>
+                <div>
+                    <button type="submit">Add Log</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</main>
+</body>
+</html>
